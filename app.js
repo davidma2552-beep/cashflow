@@ -962,6 +962,18 @@ function renderQuickCats() {
   if (!list.some((x) => x.name === quickCat)) quickCat = list[0].name;
   $("qa-cats").innerHTML = list.map((x) => `<button type="button" class="qa-chip ${x.name === quickCat ? "on" : ""} ${x.type === "income" ? "inc" : ""}" data-qcat="${esc(x.name)}" aria-pressed="${x.name === quickCat}">
     <span aria-hidden="true">${x.icon}</span>${esc(x.name)}</button>`).join("");
+  $("qa-amount").placeholder = quickHint(quickCat);
+}
+// What the empty amount field shows: how much is left this month in the chosen category's budget.
+// It's only a hint (placeholder), so it disappears as soon as an amount is typed. Reads data, changes nothing.
+function quickHint(name) {
+  const c = getCategories().find((x) => x.name === name && kindOf(x) === "expense" && activeIn(x, viewKey()));
+  const budget = c ? Number(c.budget) || 0 : 0;
+  if (!budget) return "סכום ₪";
+  const key = viewKey();
+  const spent = txs.filter((t) => t.type === "expense" && t.category === name && periodOf(t.date) === key).reduce((s, t) => s + Number(t.amount), 0);
+  const left = Math.round((budget - spent) * 100) / 100;
+  return left >= 0 ? `נשארו ${fmtShort(left)} ב${name}` : `חרגתם ב-${fmtShort(-left)} ב${name}`;
 }
 function openQuick(open, cat) {
   $("qa-sheet").classList.toggle("hidden", !open);
