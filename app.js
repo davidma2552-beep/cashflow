@@ -941,7 +941,25 @@ function renderCategories(periodTx, key) {
     </div>`;
   }).join("") || `<p class="muted">אין קטגוריות עדיין. הוסיפו את הראשונה למטה.</p>`;
 
-  $("budget-total").innerHTML = totBudget > 0 ? `הוצאתם ${fmt(totSpent)} מתוך תקציב של ${fmt(totBudget)}` : "";
+  $("budget-total").innerHTML = "";
+  // One bar for all budgets together: starts full and shrinks as money goes out (read-only)
+  const meter = $("budget-meter");
+  if (totBudget > 0) {
+    const left = Math.round((totBudget - totSpent) * 100) / 100;
+    const leftPct = Math.max(0, Math.min(100, (left / totBudget) * 100));
+    const level = left < 0 ? "over" : leftPct <= 15 ? "low" : leftPct <= 40 ? "mid" : "ok";
+    meter.innerHTML = `
+      <div class="bm-top">
+        <span class="bm-label">${left >= 0 ? "נשאר להוציא החודש" : "חרגתם מהתקציב"}</span>
+        <b class="bm-left ${level}">${fmt(Math.abs(left))}</b>
+      </div>
+      <div class="bm-track" role="progressbar" aria-valuemin="0" aria-valuemax="${totBudget}" aria-valuenow="${Math.max(0, left)}" aria-label="נשאר ${fmt(Math.max(0, left))} מתוך ${fmt(totBudget)}">
+        <div class="bm-fill ${level}" style="width:${leftPct}%"></div>
+      </div>
+      <div class="bm-sub">הוצאתם ${fmt(totSpent)} מתוך תקציב כולל של ${fmt(totBudget)}</div>`;
+  } else {
+    meter.innerHTML = `<div class="bm-sub">קבעו תקציב לקטגוריות (✎ בכרטיס) כדי לראות כאן כמה נשאר לכם להוציא החודש.</div>`;
+  }
 }
 
 // Date for a transaction entered from a category card: today if viewing the current period,

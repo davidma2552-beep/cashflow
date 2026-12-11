@@ -623,3 +623,18 @@ body.sheet-open { overflow: hidden; }
 .auto-switch input:checked + .switch { background: var(--pos); }
 .auto-switch input:checked + .switch::after { transform: translateX(-1.1rem); }
 .auto-switch input:focus-visible + .switch { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Total budget bar in "קטגוריות ותקציב חודשי": shrinks as money goes out */
+.budget-meter {
+  margin: .3rem 0 .9rem; padding: .8rem .9rem; border-radius: 12px;
+  background: var(--tile, var(--bg)); border: 1px solid var(--border);
+}
+.bm-top { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: .45rem; }
+.bm-label { font-size: .9rem; color: var(--muted); }
+.bm-left { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.bm-left.ok { color: var(--pos); } .bm-left.mid { color: var(--text); } .bm-left.low { color: #d99a06; } .bm-left.over { color: var(--neg); }
+.bm-track { height: 14px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 22%, transparent); overflow: hidden; }
+.bm-fill { height: 100%; border-radius: 99px; transition: width .4s ease; }
+.bm-fill.ok { background: var(--pos); } .bm-fill.mid { background: color-mix(in srgb, var(--pos) 55%, #d99a06); }
+.bm-fill.low { background: #d99a06; } .bm-fill.over { background: var(--neg); }
+.bm-sub { font-size: .8rem; color: var(--muted); margin-top: .4rem; }
